@@ -8,7 +8,7 @@ Resultado: **1.452 pagamentos aprovados, R$ 364,0 milhões em 2023–2026**, dis
 
 [![Painel Empresas de Remoção de Pacientes · Bahia: mapa da Bahia com as bases credenciadas, totais de 2023–2026 e ranking de empresas](docs/imagens/painel.png)](https://remocao-pacientes-ba.pages.dev/)
 
-<sub>Retrato de 10 de dezembro de 2026. Os números do site mudam a cada atualização.</sub>
+<sub>Retrato de 28 de dezembro de 2026. Os números do site mudam a cada atualização.</sub>
 
 ## O problema
 
