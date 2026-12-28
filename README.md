@@ -2,7 +2,7 @@
 
 **Pipeline de dados que concilia os pagamentos públicos do Estado da Bahia (FIPLAN) com os atos do Diário Oficial para atribuir cada pagamento à base credenciada certa do Credenciamento SESAB nº 002/2013, e publica o resultado num painel interativo.**
 
-Resultado: **1.396 pagamentos aprovados, R$ 349,0 milhões em 2023–2026**, distribuídos entre 50 bases de 41 empresas em 26 municípios.
+Resultado: **1.452 pagamentos aprovados, R$ 364,0 milhões em 2023–2026**, distribuídos entre 50 bases de 41 empresas em 26 municípios.
 
 [**Acessar o painel**](https://remocao-pacientes-ba.pages.dev/)
 
@@ -45,16 +45,16 @@ A parte pública é estática: o navegador calcula os filtros sobre um JSON agre
 
 | Indicador | Quantidade |
 |---|---:|
-| Pagamentos importados no banco após o vínculo (todo o histórico) | 2.012 |
-| Incluídos após a revisão | 1.758 |
+| Pagamentos importados no banco após o vínculo (todo o histórico) | 2.068 |
+| Incluídos após a revisão | 1.814 |
 | Excluídos na revisão | 254 |
-| Aprovados no período publicado (2023–2026) | 1.396 |
-| Valor aprovado | R$ 349.025.847,69 |
+| Aprovados no período publicado (2023–2026) | 1.452 |
+| Valor aprovado | R$ 363.965.319,38 |
 | Bases no cadastro (CNPJ completo) | 50, das quais 48 credenciadas hoje |
 | Empresas (raiz do CNPJ) | 41 |
 | Municípios com base | 26 |
 
-Fonte: pagamentos de janeiro de 2023 a 3 de dezembro de 2026; situação das bases conferida no Diário Oficial até 10 de dezembro de 2026.
+Fonte: pagamentos de janeiro de 2023 a 21 de dezembro de 2026; situação das bases conferida no Diário Oficial até 28 de dezembro de 2026.
 
 ## Stack
 

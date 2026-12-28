@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Simbolos } from "../../componentes/Simbolos";
 import type { FeatureCollection } from "../../api/tipos";
-import type { BasePublica, DadosPublicos } from "../agregar";
+import type { BasePublica, DadosPublicos, EmCredenciamento } from "../agregar";
 import { MapaBI } from "./MapaBI";
 import {
   INICIAL,
@@ -168,6 +168,37 @@ export function PainelCarregado({ dados, municipios, macros }: Recursos) {
     setF({ ...f, empresa: f.empresa === id ? null : id });
     setModo("ranking");
   };
+  // Anel no mapa: se a empresa já tem base credenciada, abre a empresa com todas as bases; senão, a aba das próximas.
+  const verPendente = (cnpj: string) => {
+    const id = raiz(cnpj);
+    if (ranking(dados, { ...INICIAL, ano: f.ano }).some((e) => e.raiz === id && e.n > 0)) {
+      setF({ ...f, empresa: id, cidade: null, macro: null });
+      setModo("ranking");
+    } else {
+      setF({ ...f, cidade: null });
+      setModo("pendentes");
+    }
+  };
+  /** Filial habilitada sem termo, no detalhe da empresa: aparece com as credenciadas, mas não conta como base. */
+  function detalhePendente(p: EmCredenciamento, completo = false) {
+    const visivel = pendentes.includes(p);
+    return (
+      <div key={p.cnpj} className={`base-detalhe base-pendente ${!visivel ? "fora" : ""}`}>
+        <div className="base-titulo">
+          <span>{completo ? p.municipio : p.nome_exibicao}</span>
+          <b className="selo-pendente">Em credenciamento</b>
+        </div>
+        <small>
+          Macro {p.macro} · CNPJ {cnpjFormatado(p.cnpj)}
+        </small>
+        <small>
+          Habilitada no DOE em {dataBR(p.habilitada_em)}, aguardando termo de adesão. Ainda não opera e não entra nos
+          totais.
+        </small>
+        {!visivel && <small>Fora do filtro atual</small>}
+      </div>
+    );
+  }
   function detalheBase(b: BasePublica, completo = false) {
     const p = pagamentoBase(dados, b.cnpj, f.ano),
       visivel = bases.some((v) => v.cnpj === b.cnpj);
@@ -270,6 +301,11 @@ export function PainelCarregado({ dados, municipios, macros }: Recursos) {
                         (a.municipio || "").localeCompare(b.municipio || ""),
                     )
                     .map((b) => detalheBase(b, true))}
+                  {atual &&
+                    (dados.em_credenciamento ?? [])
+                      .filter((p) => raiz(p.cnpj) === e.raiz)
+                      .sort((a, b) => a.municipio.localeCompare(b.municipio))
+                      .map((p) => detalhePendente(p, true))}
                   <button
                     className="fechar"
                     onClick={() => setF({ ...f, empresa: null })}
@@ -449,10 +485,7 @@ export function PainelCarregado({ dados, municipios, macros }: Recursos) {
             selecionar={escolherCidade}
             voltar={voltar}
             pendentes={pendentes}
-            verPendentes={() => {
-              setF((a) => ({ ...a, cidade: null }));
-              setModo("pendentes");
-            }}
+            verPendente={verPendente}
           />
           {(f.cidade || f.empresa) && (
             <button className="voltar-mapa" onClick={voltar}>
@@ -486,7 +519,8 @@ export function PainelCarregado({ dados, municipios, macros }: Recursos) {
                 </button>
                 <h2>{String(nomeCidade)}</h2>
                 <p className="sub">
-                  {ns.bases} bases credenciadas · {periodo}
+                  {ns.bases} {ns.bases === 1 ? "base credenciada" : "bases credenciadas"}
+                  {pendentes.length > 0 ? ` · +${pendentes.length} em credenciamento` : ""} · {periodo}
                 </p>
               </>
             ) : (
@@ -542,7 +576,8 @@ export function PainelCarregado({ dados, municipios, macros }: Recursos) {
             {f.cidade ? (
               <>
                 {bases.map((b) => detalheBase(b))}
-                {!bases.length && (
+                {pendentes.map((p) => detalhePendente(p))}
+                {!bases.length && !pendentes.length && (
                   <p className="vazio">Nenhuma base neste recorte.</p>
                 )}
                 <h3>Quem mais recebeu aqui</h3>
