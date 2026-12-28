@@ -22,6 +22,55 @@ import {
   type FiltrosBI,
 } from "./modelo";
 import "./painel-bi.css";
+// Endereço em partes para dificultar a coleta por robôs de spam.
+const CONTATO = { usuario: "painel.remocoes.ba", dominio: "icloud.com" };
+const email = (assunto: string) =>
+  `mailto:${CONTATO.usuario}@${CONTATO.dominio}?subject=${encodeURIComponent(assunto)}`;
+/** Cartão "Sobre e contato": cobre só a lateral, nunca o mapa nem os números. */
+function SobreContato({ fechar }: { fechar: () => void }) {
+  const [copiado, setCopiado] = useState<"" | "ok" | "erro">("");
+  const botao = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => botao.current?.focus(), []);
+  const copiar = async () => {
+    try {
+      await navigator.clipboard.writeText("https://remocao-pacientes-ba.pages.dev/");
+      setCopiado("ok");
+    } catch {
+      setCopiado("erro");
+    }
+  };
+  return (
+    <section className="sobre" role="dialog" aria-label="Sobre e contato">
+      <button ref={botao} className="sobre-fechar" onClick={fechar} aria-label="Fechar">
+        ×
+      </button>
+      <h2>Ajude a melhorar este painel</h2>
+      <p>Projeto pessoal e gratuito, feito com dados públicos.</p>
+      <div className="sobre-acoes">
+        <a href={email("Painel de remoções: apontar um erro")}>
+          Apontar um erro
+          <small>Valor, base ou município incorreto</small>
+        </a>
+        <a href={email("Painel de remoções: documento público")}>
+          Enviar um documento público
+          <small>Termo de adesão, distrato ou publicação no Diário Oficial</small>
+        </a>
+        <button onClick={copiar}>
+          {copiado === "ok" ? "Link copiado" : "Copiar link do painel"}
+          <small role="status">
+            {copiado === "erro" ? "Não foi possível copiar; use o endereço do navegador" : "Para compartilhar com quem se interessa"}
+          </small>
+        </button>
+      </div>
+      <p className="sobre-aviso">Não envie dados de pacientes.</p>
+      <p className="autoria">
+        Projeto independente, sem vínculo com o Governo da Bahia ou a SESAB.
+        <br />
+        Criado por Lucas Almeida Piau Santana
+      </p>
+    </section>
+  );
+}
 interface Recursos {
   dados: DadosPublicos;
   municipios: FeatureCollection;
@@ -111,7 +160,15 @@ export function PainelCarregado({ dados, municipios, macros }: Recursos) {
   );
   const [f, setF] = useState<FiltrosBI>(inicial),
     [modo, setModo] = useState<"ranking" | "lista" | "pendentes">("ranking"),
-    [todas, setTodas] = useState(false);
+    [todas, setTodas] = useState(false),
+    [sobre, setSobre] = useState(false);
+  const sobreAberto = useRef(false);
+  sobreAberto.current = sobre;
+  const abrirSobre = useRef<HTMLButtonElement | null>(null);
+  const fecharSobre = () => {
+    setSobre(false);
+    abrirSobre.current?.focus();
+  };
   const periodoCompleto = anos.length
     ? `${anos[0]}–${anos.at(-1)}`
     : "Sem pagamentos no recorte";
@@ -140,6 +197,11 @@ export function PainelCarregado({ dados, municipios, macros }: Recursos) {
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        // com o cartão aberto, Esc só fecha o cartão e preserva os filtros
+        if (sobreAberto.current) {
+          fecharSobre();
+          return;
+        }
         setF((a) => ({ ...a, empresa: null, cidade: null }));
         setModo("ranking");
       }
@@ -645,12 +707,11 @@ export function PainelCarregado({ dados, municipios, macros }: Recursos) {
           <footer className="fonte">
             Fonte: {dados.cobertura.fonte}, até {dados.cobertura.fim.split("-").reverse().join("/")}{" "}
             {anos.length ? `(${anos.at(-1)} parcial).` : "(sem pagamentos no recorte)."} Mapa: IBGE e PDR 2026.
-            <span className="autoria">
-              Projeto independente, sem vínculo com o Governo da Bahia ou a SESAB.
-              <br />
-              Criado por Lucas Almeida Piau Santana
-            </span>
+            <button ref={abrirSobre} className="abrir-sobre" onClick={() => setSobre(true)} aria-haspopup="dialog">
+              Sobre e contato
+            </button>
           </footer>
+          {sobre && <SobreContato fechar={fecharSobre} />}
         </aside>
       </div>
     </main>
