@@ -14,11 +14,11 @@ A pergunta que orienta o projeto é: **como a ampliação do cadastro de empresa
 
 O painel combina totais do período, filtros por ano, macrorregião e empresa, mapa das bases por município, ranking empresarial e lista de bases por cidade. Base é o cadastro de um CNPJ completo; empresa é a raiz de oito dígitos. O agrupamento não presume grupo econômico. Os filtros territoriais associam pagamentos ao cadastro somente pelo CNPJ completo.
 
-A cópia pública cobre 2023–2026 e inclui 50 bases e 110 agregados de pagamentos por CNPJ e ano. Esses agregados representam 1.396 pagamentos aprovados e R$ 349.025.847,69 em valores nominais. São números do retrato publicado em 10/12/2026, não totais de toda a SESAB. A fonte cobre pagamentos do período até 03/12/2026; 2026 é parcial.
+A cópia pública cobre 2023–2026 e inclui 50 bases e 111 agregados de pagamentos por CNPJ e ano. Esses agregados representam 1.452 pagamentos aprovados e R$ 363.965.319,38 em valores nominais. São números do retrato publicado em 28/12/2026, não totais de toda a SESAB. A fonte cobre pagamentos do período até 21/12/2026; 2026 é parcial.
 
 ## Fontes e limitações
 
-- [Portal de Dados Abertos da Bahia — Pagamentos](https://dados.ba.gov.br/dataset/pagamentos): registros FIPLAN; cópia adquirida em 06/11/2026.
+- [Portal de Dados Abertos da Bahia — Pagamentos](https://dados.ba.gov.br/dataset/pagamentos): registros FIPLAN; cópia adquirida em 28/12/2026.
 - Diário Oficial da Bahia (DOOL/EGBA): origem documental dos atos e termos pesquisados. O acervo e as evidências de conferência não integram este repositório.
 - SESAB, PDR 2026, e IBGE: regionalização da saúde e malha municipal utilizadas no mapa. As malhas derivadas publicadas estão separadas dos dados financeiros.
 

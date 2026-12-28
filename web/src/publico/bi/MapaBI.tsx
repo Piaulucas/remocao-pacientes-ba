@@ -11,7 +11,7 @@ export function MapaBI({
   selecionar,
   voltar,
   pendentes = [],
-  verPendentes,
+  verPendente,
 }: {
   municipios: FeatureCollection;
   macros: FeatureCollection;
@@ -20,7 +20,7 @@ export function MapaBI({
   selecionar: (id: string) => void;
   voltar: () => void;
   pendentes?: EmCredenciamento[];
-  verPendentes?: () => void;
+  verPendente?: (cnpj: string) => void;
 }) {
   const [dica, setDica] = useState<string | null>(null);
   const mapa = useMemo(() => {
@@ -46,6 +46,11 @@ export function MapaBI({
     );
   const grupos = porCidade(bases),
     ids = new Set(grupos.map((g) => g.id));
+  // um anel por município, com o número quando há mais de uma (decisão de 28/12/2026)
+  const porMunicipio = new Map<string, EmCredenciamento[]>();
+  for (const p of pendentes)
+    porMunicipio.set(p.cod_ibge, [...(porMunicipio.get(p.cod_ibge) ?? []), p]);
+  const gruposPendentes = [...porMunicipio.values()];
   const rotulos: { x: number; y: number; w: number }[] = [];
   return (
     <div className="mapa-caixa" onClick={voltar}>
@@ -139,49 +144,63 @@ export function MapaBI({
             </text>
           );
         })}
-        {pendentes.map((p) => {
-          const f = municipios.features.find((f) => f.properties.id === p.cod_ibge);
+        {gruposPendentes.map((g) => {
+          const f = municipios.features.find((f) => f.properties.id === g[0].cod_ibge);
           if (!f?.properties.lbl) return null;
-          const [x0, y0] = mapa.proj(...f.properties.lbl),
+          const p = g[0],
+            n = g.length,
+            [x0, y0] = mapa.proj(...f.properties.lbl),
             junto = ids.has(p.cod_ibge),
             x = junto ? x0 + 13 : x0,
-            y = junto ? y0 - 13 : y0;
+            y = junto ? y0 - 13 : y0,
+            // uma só: abre a empresa (ou a aba das próximas); mais de uma: abre a cidade, como a bolha azul
+            abrir = () => (n > 1 ? selecionar(p.cod_ibge) : verPendente?.(p.cnpj));
           return (
             <g
-              key={p.cnpj}
+              key={p.cod_ibge}
               className="pendente"
               role="button"
               tabIndex={0}
-              aria-label={`${p.nome_exibicao}, ${p.municipio}: em credenciamento, ainda não opera`}
+              aria-label={
+                n > 1
+                  ? `${p.municipio}: ${n} em credenciamento (${g.map((q) => q.nome_exibicao).join(", ")}), ainda não operam`
+                  : `${p.nome_exibicao}, ${p.municipio}: em credenciamento, ainda não opera`
+              }
               onClick={(e) => {
                 e.stopPropagation();
-                verPendentes?.();
+                abrir();
               }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  verPendentes?.();
+                  abrir();
                 }
               }}
-              onMouseEnter={() => setDica("p:" + p.cnpj)}
+              onMouseEnter={() => setDica("p:" + p.cod_ibge)}
               onMouseLeave={() => setDica(null)}
-              onFocus={() => setDica("p:" + p.cnpj)}
+              onFocus={() => setDica("p:" + p.cod_ibge)}
               onBlur={() => setDica(null)}
             >
-              <circle cx={x} cy={y} r={9} />
+              <circle cx={x} cy={y} r={n > 1 ? 11 : 9} />
+              {n > 1 && (
+                <text x={x} y={y} dy=".35em">
+                  {n}
+                </text>
+              )}
             </g>
           );
         })}
       </svg>
       {dica?.startsWith("p:") &&
         (() => {
-          const p = pendentes.find((q) => "p:" + q.cnpj === dica);
-          return p ? (
+          const g = gruposPendentes.find((q) => "p:" + q[0].cod_ibge === dica);
+          return g ? (
             <div className="dica-mapa dica-pendente" role="tooltip">
-              <b>{p.nome_exibicao}</b> · {p.municipio} (município do CNPJ)
+              <b>{g.map((p) => p.nome_exibicao).join(" e ")}</b> · {g[0].municipio} (município do CNPJ)
               <br />
-              Em credenciamento: habilitada no DOE em {dataBR(p.habilitada_em)}, aguardando termo de adesão. Ainda não
-              opera.
+              {g.length > 1
+                ? `Em credenciamento: ${g.length} habilitadas no DOE, aguardando termo de adesão. Ainda não operam.`
+                : `Em credenciamento: habilitada no DOE em ${dataBR(g[0].habilitada_em)}, aguardando termo de adesão. Ainda não opera.`}
             </div>
           ) : null;
         })()}

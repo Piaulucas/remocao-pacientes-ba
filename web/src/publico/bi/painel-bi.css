@@ -537,6 +537,9 @@ small {
   font-size: 11px;
   margin-top: 4px;
 }
+.base-pendente { border-left: 2px dashed var(--pendente); }
+.base-pendente .base-titulo > span { font-size: 13px; font-weight: 600; }
+.base-titulo .selo-pendente { color: var(--pendente); }
 .base-detalhe.fora {
   border-color: var(--line);
   color: var(--muted);
@@ -767,6 +770,13 @@ small {
   stroke-width: 2.6;
   stroke-dasharray: 4 3;
   cursor: pointer;
+}
+.mapa .pendente text {
+  fill: var(--pendente);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
 }
 .mapa .pendente:hover circle,
 .mapa .pendente:focus circle {
