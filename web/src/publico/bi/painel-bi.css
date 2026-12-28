@@ -329,12 +329,49 @@ small {
   color: var(--muted);
   font-size: clamp(11.5px, 0.65vw, 15px);
 }
-.fonte .autoria {
+.abrir-sobre {
   display: block;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  padding: 4px 0;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: underline;
 }
+.sobre {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  z-index: 5;
+  padding: 18px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgb(15 35 60 / 20%);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.lado .sobre h2 { margin: 0 32px 4px 0; }
+.sobre-fechar { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; font-size: 22px; color: var(--muted); }
+.sobre-acoes { display: grid; gap: 8px; margin: 14px 0 12px; }
+.sobre-acoes a,
+.sobre-acoes button {
+  display: block;
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.sobre-acoes a:hover,
+.sobre-acoes button:hover { border-color: var(--blue); }
+.sobre-acoes small { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); }
+.sobre-aviso { font-weight: 600; }
+.sobre .autoria { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); }
 .legenda {
   position: absolute;
   right: 24px;
@@ -379,6 +416,7 @@ small {
   font-size: 12px;
 }
 .lado {
+  position: relative;
   min-width: 0;
   min-height: 0;
   background: white;

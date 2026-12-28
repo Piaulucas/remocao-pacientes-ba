@@ -139,7 +139,20 @@ describe("Painel BI — interações", () => {
     expect(document.querySelector(".numero-bases")).toHaveTextContent("20");
     expect(screen.queryByText(/menor que o total por recebedor no portal/)).toBeNull();
     expect(screen.getByText("Só aprovados de remoção do 002/2013")).toBeInTheDocument();
-    expect(screen.getByText(/Projeto independente, sem vínculo.*Criado por Lucas Almeida Piau Santana/)).toBeInTheDocument();
+    // autoria e independência ficam no cartão "Sobre e contato", fora do rodapé
+    expect(screen.queryByText(/Projeto independente, sem vínculo/)).toBeNull();
+    const abrir = screen.getByRole("button", { name: "Sobre e contato" });
+    fireEvent.click(abrir);
+    const cartao = screen.getByRole("dialog", { name: "Sobre e contato" });
+    expect(cartao).toHaveTextContent(/Projeto independente, sem vínculo.*Criado por Lucas Almeida Piau Santana/);
+    expect(cartao).toHaveTextContent("Não envie dados de pacientes.");
+    expect(within(cartao).getByRole("link", { name: /Apontar um erro/ }).getAttribute("href")).toMatch(/^mailto:painel\.remocoes\.ba.icloud\.com\?subject=/);
+    expect(within(cartao).getByRole("link", { name: /Enviar um documento público/ }).getAttribute("href")).toMatch(/^mailto:painel\.remocoes\.ba.icloud\.com\?subject=/);
+    // Esc fecha só o cartão: o filtro de ano continua e o foco volta ao botão
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByLabelText("Ano")).toHaveValue("2024");
+    expect(abrir).toHaveFocus();
     expect(screen.queryByRole("link", { name: "Código no GitHub" })).toBeNull();
     fireEvent.change(screen.getByLabelText("Empresa"), {
       target: { value: "32788063" },
