@@ -23,7 +23,7 @@ import {
 } from "./modelo";
 import "./painel-bi.css";
 // Endereço em partes para dificultar a coleta por robôs de spam.
-const CONTATO = { usuario: "painel.remocoes.ba", dominio: "icloud.com" };
+const CONTATO = { usuario: "painel", dominio: "lucaspiau.com.br" };
 const email = (assunto: string) =>
   `mailto:${CONTATO.usuario}@${CONTATO.dominio}?subject=${encodeURIComponent(assunto)}`;
 /** Cartão "Sobre e contato": cobre só a lateral, nunca o mapa nem os números. */
