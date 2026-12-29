@@ -146,8 +146,8 @@ describe("Painel BI — interações", () => {
     const cartao = screen.getByRole("dialog", { name: "Sobre e contato" });
     expect(cartao).toHaveTextContent(/Projeto independente, sem vínculo.*Criado por Lucas Almeida Piau Santana/);
     expect(cartao).toHaveTextContent("Não envie dados de pacientes.");
-    expect(within(cartao).getByRole("link", { name: /Apontar um erro/ }).getAttribute("href")).toMatch(/^mailto:painel\.remocoes\.ba.icloud\.com\?subject=/);
-    expect(within(cartao).getByRole("link", { name: /Enviar um documento público/ }).getAttribute("href")).toMatch(/^mailto:painel\.remocoes\.ba.icloud\.com\?subject=/);
+    expect(within(cartao).getByRole("link", { name: /Apontar um erro/ }).getAttribute("href")).toMatch(/^mailto:painel@lucaspiau\.com\.br\?subject=/);
+    expect(within(cartao).getByRole("link", { name: /Enviar um documento público/ }).getAttribute("href")).toMatch(/^mailto:painel@lucaspiau\.com\.br\?subject=/);
     // Esc fecha só o cartão: o filtro de ano continua e o foco volta ao botão
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
